@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#100b09" />
+  <meta name="description" content="Ramen Zin mobile menu app" />
+  <title>Ramen Zin</title>
+  <style>
+    :root {
+      --bg: #0b0807;
+      --bg-2: #130d0b;
+      --surface: #17110e;
+      --surface-2: #1d1511;
+      --line: rgba(255,255,255,.07);
+      --text: #f4ede2;
+      --muted: #b9a99a;
+      --gold: #e3bf69;
+      --gold-2: #b98a35;
+      --green: #25D366;
+      --red: #a4361d;
+      --shadow: 0 14px 35px rgba(0,0,0,.35);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --app-width: 430px;
+      --safe-top: max(18px, env(safe-area-inset-top));
+      --safe-bottom: max(18px, env(safe-area-inset-bottom));
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at top, #2a180f 0%, #120d0a 20%, var(--bg) 52%, #060505 100%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+    button { font: inherit; }
+
+    .phone-shell {
+      width: min(100vw, var(--app-width));
+      min-height: 100vh;
+      margin: 0 auto;
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.015), rgba(255,255,255,0));
+      box-shadow: 0 0 0 1px rgba(255,255,255,.03);
+      overflow: hidden;
+    }
+
+    .page {
+      padding: calc(var(--safe-top) + 6px) 14px calc(92px + var(--safe-bottom));
+    }
+
+    .appbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-logo {
+      width: 50px; height: 50px; border-radius: 16px; object-fit: cover;
+      box-shadow: var(--shadow); border: 1px solid rgba(255,255,255,.08);
+    }
+    .brand h1 { font-size: 1rem; margin: 0; line-height: 1.1; letter-spacing: .08em; }
+    .brand p { margin: 4px 0 0; font-size: .72rem; color: var(--muted); }
+    .status-pill {
+      padding: 10px 12px;
+      border-radius: 999px;
+      background: rgba(37,211,102,.1);
+      color: #91f5b3;
+      border: 1px solid rgba(37,211,102,.18);
+      font-size: .74rem;
+      white-space: nowrap;
+    }
+
+    .hero-card {
+      position: relative;
+      min-height: 270px;
+      border-radius: 30px;
+      overflow: hidden;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      box-shadow: var(--shadow);
+      isolation: isolate;
+      background: #1b130f;
+      margin-bottom: 18px;
+    }
+    .hero-card::before {
+      content: '';
+      position: absolute;
+      inset: -4%;
+      background:
+        linear-gradient(180deg, rgba(8,7,6,.16) 0%, rgba(8,7,6,.66) 60%, rgba(8,7,6,.92) 100%),
+        url('menu-poster.jpg') center/cover no-repeat;
+      z-index: -2;
+      animation: heroFloat 16s ease-in-out infinite alternate;
+      transform-origin: center;
+    }
+    .hero-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: radial-gradient(circle at top right, rgba(227,191,105,.22), transparent 40%);
+    }
+    @keyframes heroFloat {
+      0% { transform: scale(1.02) translate3d(0,0,0); filter: saturate(1) brightness(.94); }
+      25% { transform: scale(1.07) translate3d(-1.6%, -1%, 0); filter: saturate(1.04) brightness(.98); }
+      50% { transform: scale(1.05) translate3d(1.2%, .7%, 0); filter: saturate(1.06) brightness(1); }
+      75% { transform: scale(1.08) translate3d(-.8%, 1.1%, 0); filter: saturate(1.08) brightness(1.01); }
+      100% { transform: scale(1.03) translate3d(0,0,0); filter: saturate(1.02) brightness(.96); }
+    }
+    .hero-badge {
+      align-self: flex-start;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.08);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,.1);
+      font-size: .72rem;
+      color: #fff;
+      margin-bottom: auto;
+    }
+    .hero-title {
+      font-size: 1.7rem;
+      margin: 0 0 8px;
+      font-weight: 900;
+      letter-spacing: .08em;
+    }
+    .hero-text { margin: 0 0 14px; color: rgba(255,255,255,.86); line-height: 1.8; font-size: .9rem; }
+    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 0 16px;
+      border-radius: 16px;
+      border: 1px solid transparent;
+      font-weight: 800;
+      font-size: .88rem;
+      transition: transform .18s ease, opacity .18s ease, background .18s ease;
+    }
+    .btn:active { transform: scale(.98); }
+    .btn-primary {
+      background: linear-gradient(135deg, #32e474, var(--green));
+      color: #09120c;
+      box-shadow: 0 12px 24px rgba(37,211,102,.2);
+      flex: 1 1 170px;
+    }
+    .btn-secondary {
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      border-color: rgba(255,255,255,.08);
+      backdrop-filter: blur(8px);
+      flex: 1 1 130px;
+    }
+    .btn-ghost {
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      border-color: rgba(255,255,255,.08);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 18px 0 12px;
+    }
+    .section-head h2 { font-size: 1.06rem; margin: 0; }
+    .section-head p { margin: 4px 0 0; font-size: .76rem; color: var(--muted); }
+    .chip-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.04);
+      color: var(--muted);
+      font-size: .78rem;
+    }
+    .chip.active { background: rgba(227,191,105,.14); color: var(--gold); border-color: rgba(227,191,105,.22); }
+
+    .menu-list { display: grid; gap: 14px; margin-top: 14px; }
+    .menu-card {
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.015));
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .menu-top { display: grid; grid-template-columns: 112px 1fr; gap: 12px; padding: 12px; }
+    .food-thumb { width: 112px; height: 112px; border-radius: 18px; object-fit: cover; }
+    .menu-info { min-width: 0; display: flex; flex-direction: column; }
+    .menu-line { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+    .menu-title { margin: 0; font-size: 1rem; font-weight: 900; }
+    .menu-icon { width: 42px; height: 42px; border-radius: 12px; object-fit: cover; border: 1px solid rgba(255,255,255,.08); }
+    .menu-desc { margin: 8px 0 12px; font-size: .82rem; line-height: 1.75; color: var(--muted); }
+    .price-stack { display: flex; gap: 8px; margin-top: auto; }
+    .price-box {
+      flex: 1;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .price-box small { display: block; font-size: .68rem; color: var(--muted); margin-bottom: 4px; }
+    .price-box strong { display: block; font-size: 1.05rem; color: var(--gold); }
+    .note-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 14px 10px;
+    }
+    .small-note { color: #f1b65e; font-size: .73rem; }
+    .portion {
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.05);
+      color: var(--muted);
+      font-size: .7rem;
+    }
+    .cta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 12px 12px; }
+    .order-btn {
+      min-height: 50px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 10px;
+      font-size: .84rem;
+      font-weight: 900;
+      border: 1px solid transparent;
+    }
+    .order-btn.normal { background: rgba(255,255,255,.05); color: var(--text); border-color: rgba(255,255,255,.07); }
+    .order-btn.large { background: linear-gradient(135deg, var(--red), #c54b2b); color: #fff; box-shadow: 0 10px 20px rgba(164,54,29,.25); }
+    .order-btn span { font-size: .74rem; font-weight: 700; opacity: .92; }
+
+    .highlight-box {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, rgba(227,191,105,.12), rgba(255,255,255,.04));
+      border: 1px solid rgba(227,191,105,.16);
+      display: grid;
+      grid-template-columns: 86px 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+    .highlight-box img { width: 86px; height: 86px; border-radius: 18px; object-fit: cover; }
+    .highlight-box h3 { margin: 0 0 6px; font-size: 1rem; }
+    .highlight-box p { margin: 0; color: var(--muted); font-size: .8rem; line-height: 1.75; }
+
+    .poster-card, .location-card {
+      margin-top: 18px;
+      border-radius: 24px;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.015));
+      border: 1px solid rgba(255,255,255,.07);
+      box-shadow: var(--shadow);
+    }
+    .poster-card img { width: 100%; height: auto; object-fit: cover; }
+    .location-content { padding: 14px; }
+    .location-title { font-size: 1rem; margin: 0 0 6px; }
+    .location-text { margin: 0 0 12px; color: var(--muted); font-size: .82rem; line-height: 1.8; }
+    .map-frame { width: 100%; height: 210px; border: 0; display: block; }
+
+    .fab-stack {
+      position: fixed;
+      left: max(10px, calc((100vw - min(100vw, var(--app-width))) / 2 + 10px));
+      bottom: calc(86px + var(--safe-bottom));
+      z-index: 80;
+      display: grid;
+      gap: 10px;
+      align-items: end;
+      justify-items: start;
+    }
+    .mini-panel {
+      width: min(250px, calc(100vw - 86px));
+      padding: 14px;
+      border-radius: 20px;
+      background: rgba(18,13,10,.96);
+      border: 1px solid rgba(255,255,255,.08);
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-12px) scale(.98);
+      transition: .22s ease;
+    }
+    .mini-panel.active { opacity: 1; pointer-events: auto; transform: translateX(0) scale(1); }
+    .mini-panel h4 { margin: 0 0 5px; font-size: .92rem; }
+    .mini-panel p { margin: 0 0 10px; color: var(--muted); font-size: .76rem; line-height: 1.75; }
+    .mini-actions { display: flex; gap: 8px; }
+    .mini-btn {
+      flex: 1; min-height: 42px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center;
+      font-size: .78rem; font-weight: 900; border: 1px solid transparent;
+    }
+    .mini-btn.wa { background: linear-gradient(135deg, #2fe670, var(--green)); color: #09120c; }
+    .mini-btn.ig { background: linear-gradient(135deg, #f09433, #dc2743, #bc1888); color: #fff; }
+    .fab-row { display: flex; gap: 10px; }
+    .fab {
+      width: 54px; height: 54px; border-radius: 18px; border: 1px solid rgba(255,255,255,.1);
+      display: grid; place-items: center; background: rgba(17,12,10,.95); color: #fff; box-shadow: var(--shadow);
+      font-size: 1.2rem; cursor: pointer;
+    }
+    .fab.wa { background: linear-gradient(135deg, #2fe670, var(--green)); color: #06110b; }
+    .fab.ig { background: linear-gradient(135deg, #f09433, #dc2743, #bc1888); }
+
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 0;
+      width: min(100vw, var(--app-width));
+      padding: 10px 12px calc(10px + var(--safe-bottom));
+      background: rgba(11,8,7,.92);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(255,255,255,.06);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      z-index: 90;
+    }
+    .nav-link {
+      min-height: 54px;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      color: var(--muted);
+      font-size: .68rem;
+      background: rgba(255,255,255,.03);
+      border: 1px solid rgba(255,255,255,.05);
+    }
+    .nav-link.active { color: var(--gold); background: rgba(227,191,105,.09); border-color: rgba(227,191,105,.16); }
+
+    .desktop-mask { display: none; }
+    @media (min-width: 700px) {
+      .desktop-mask {
+        display: block;
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(circle at center, transparent 0%, transparent 52%, rgba(0,0,0,.18) 100%);
+      }
+      body { padding: 0 16px; }
+      .phone-shell {
+        border-left: 1px solid rgba(255,255,255,.05);
+        border-right: 1px solid rgba(255,255,255,.05);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="desktop-mask"></div>
+  <main class="phone-shell">
+    <div class="page">
+      <header class="appbar" id="home">
+        <div class="brand">
+          <img class="brand-logo" src="logo-ramen-zin.jpg" alt="Ramen Zin Logo" />
+          <div>
+            <h1>RAMEN ZIN</h1>
+            <p>Menu mobile • Oujda</p>
+          </div>
+        </div>
+        <div class="status-pill">● Disponible</div>
+      </header>
+
+      <section class="hero-card">
+        <div class="hero-badge">🍜 Livraison rapide • Commande WhatsApp</div>
+        <div>
+          <h2 class="hero-title">RAMEN ZIN</h2>
+          
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://wa.me/212698874049?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D9%88%D8%AF%20%D8%B7%D9%84%D8%A8%20%D9%85%D9%86%20Ramen%20Zin.%0A%0A%D8%A7%D9%84%D9%85%D9%86%D8%AA%D8%AC%3A%20%5B%D8%B1%D8%A7%D9%85%D9%86%20%D8%AF%D8%AC%D8%A7%D8%AC%20/%20%D8%B1%D8%A7%D9%85%D9%86%20%D9%81%D9%88%D8%A7%D9%83%D9%87%20%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%20/%20%D8%B1%D8%A7%D9%85%D9%86%20%D8%A7%D9%84%D8%A8%D9%82%D8%B1%5D%0A%D8%A7%D9%84%D8%AD%D8%AC%D9%85%3A%20%5B%D8%B9%D8%A7%D8%AF%D9%8A%20/%20%D9%83%D8%A8%D9%8A%D8%B1%5D%0A%D8%A7%D9%84%D9%83%D9%85%D9%8A%D8%A9%3A%201%0A%D8%A7%D9%84%D8%A7%D8%B3%D9%85%20%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%3A%20%5B%D8%A7%D9%83%D8%AA%D8%A8%20%D8%A7%D9%84%D8%A7%D8%B3%D9%85%5D%0A%D8%B1%D9%82%D9%85%20%D8%A7%D9%84%D9%87%D8%A7%D8%AA%D9%81%3A%20%5B%D8%A7%D9%83%D8%AA%D8%A8%20%D8%A7%D9%84%D8%B1%D9%82%D9%85%5D%0A%D8%A7%D9%84%D8%B9%D9%86%D9%88%D8%A7%D9%86%20%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%3A%20%5B%D8%A7%D9%83%D8%AA%D8%A8%20%D8%A7%D9%84%D8%B9%D9%86%D9%88%D8%A7%D9%86%5D%0A%D9%85%D9%84%D8%A7%D8%AD%D8%B8%D8%A7%D8%AA%20%D8%A5%D8%B6%D8%A7%D9%81%D9%8A%D8%A9%3A%20%5B%D8%A7%D8%AE%D8%AA%D9%8A%D8%A7%D8%B1%D9%8A%5D%0A%0A%D8%B4%D9%83%D8%B1%D8%A7%D9%8B%20%D9%84%D9%83%D9%85." target="_blank">اطلب الآن</a>
+            <a class="btn btn-secondary" href="#menu">شوف المنيو</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="menu">
+        <div class="section-head">
+          <div>
+            <h2>المنيو</h2>
+            <p>اختار الحجم واضغط مباشرة على الطلب</p>
+          </div>
+        </div>
+        <div class="chip-row">
+          <div class="chip active">كلشي</div>
+          <div class="chip">Chicken</div>
+          <div class="chip">Seafood</div>
+          <div class="chip">Beef</div>
+          <div class="chip">500ml</div>
+        </div>
+
+        <div class="menu-list">
+          <article class="menu-card">
+            <div class="menu-top">
+              <img class="food-thumb" src="chicken-ramen.jpg" alt="رامن دجاج">
+              <div class="menu-info">
+                <div class="menu-line">
+                  <h3 class="menu-title">رامن دجاج</h3>
+                  <img class="menu-icon" src="icon-chicken.jpg" alt="icon chicken">
+                </div>
+                <p class="menu-desc">مرق غني ونودلز مع إضافات طازجة. اختيار متوازن وخفيف بطعم واضح وسريع فالطلب.</p>
+                <div class="price-stack">
+                  <div class="price-box"><small>عادي</small><strong>37dh</strong></div>
+                  <div class="price-box"><small>كبير</small><strong>42dh</strong></div>
+                </div>
+              </div>
+            </div>
+            <div class="note-row">
+              <span class="small-note">🔥 الحجم الكبير +5dh فقط</span>
+              <span class="portion">500ml / Large</span>
+            </div>
+            <div class="cta-grid">
+              <a class="order-btn normal" href="https://wa.me/212698874049?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D9%88%D8%AF%20%D8%AA%D8%A3%D9%83%D9%8A%D8%AF%20%D8%B7%D9%84%D8%A8%D9%8A%20%D9%85%D9%86%20Ramen%20Zin.%0A%0A%D8%A7%D9%84%D9%85%D9%86%D8%AA%D8%AC%3A%20%D8%B1%D8%A7%D9%85%D9%86%20%D8%AF%D8%AC%D8%A7%D8%AC%0A%D8%A7%D9%84%D8%AD%D8%AC%D9%85%3A%20%D8%B9%D8%A7%D8%AF%D9%8A%0A%D8%A7%D9%84%D8%AB%D9%85%D9%86%3A%2037dh%0A%D8%A7%D9%84%D9%83%D9%85%D9%8A%D8%A9%3A%201%0A%D8%A7%D9%84%D8%A7%D8%B3%D9%85%20%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%3A%20%5B%D8%A7%D9%83%D8%AA%D8%A8%20%D8%A7%D9%84%D8%A7%D8%B3%D9%85%5D%0A%D8%B1%D9%82%D9%85%20%D8%A7%D9%84%D9%87%D8%A7%D8%AA%D9%81%3A%20%5B%D8%A7%D9%83%D8%AA%D8%A8%20%D8%A7%D9%84%D8%B1%D9%82%D9%85%5D%0A%D8%A7%D9%84%D8%B9%D9%86%D9%88%D8%A7%D9%86%20%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%3A%20%5B%D8%A7%D9%83%D8%AA%D8%A8%20%D8%A7%D9%84%D8%B9%D9%86%D9%88%D8%A7%D9%86%5D%0A%D8%B7%D8%B1%D9%8A%D9%82%D8%A9%20%D8%A7%D9%84%D8%AF%D9%81%D8%B9%3A%20%D8%B9%D9%86%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%84%D8%A7%D9%85%0A%D9%85%D9%84%D8%A7%D8%AD%D8%B8%D8%A7%D8%AA%20%D8%A5%D8%B6%D8%A7%D9%81%D9%8A%D8%A9%3A%20%5B%D8%A7%D8%AE%D8%AA%D9%8A%D8%A7%D8%B1%D9%8A%5D%0A%0A%D8%B4%D9%83%D8%B1%D8%A7%D9%8B%20%D9%84%D9%83%D9%85." target="_blank">Commander عادي<br><span>37dh</span></a>
+              <a class="order-btn large" href="https://wa.me/212698874049?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D9%88%D8%AF%20%D8%AA%D8%A3%D9%83%D9%8A%D8%AF%20%D8%B7%D9%84%D8%A8%D9%8A%20%D9%85%D9%86%20Ramen%20Zin.%0A%0A%D8%A7%D9%84%D9%85%D9%86%D8%AA%D8%AC%3A%20%D8%B1%D8%A7%D9%85%D9%86%20%D8%AF%D8%AC%D8%A7%D8%AC%0A%D8%A7%D9%84%D8%AD%D8%AC%D9%85%3A%20%D9%83%D8%A8%D9%8A%D8%B1%0A%D8%A7%D9%84%D8%AB%D9%85%D9%86%3A%2042dh%0A%D8%A7%D9%84%D9%83%D9%85%D9%8A%D8%A9%3A%201%0A%D8%A7%D9%84%D8%A7%D8%B3%D9%85%20%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%3A%20%5B%D8%A7%D9%83%D8%AA%D8%A8%20%D8%A7%D9%84%D8%A7%D8%B3%D9%85%5D%0A%D8%B1%D9%82%D9%85%20%D8%A7%D9%84%D9%87%D8%A7%D8%AA%D9%81%3A%20%5B%D8%A7%D9%83%D8%AA%D8%A8%20%D8%A7%D9%84%D8%B1%D9%82%D9%85%5D%0A%D8%A7%D9%84%D8%B9%D9%86%D9%88%D8%A7%D9%86%20%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%3A%20%5B%D8%A7%D9%83%D8%AA%D8%A8%20%D8%A7%D9%84%D8%B9%D9%86%D9%88%D8%A7%D9%86%5D%0A%D8%B7%D8%B1%D9%8A%D9%82%D8%A9%20%D8%A7%D9%84%D8%AF%D9%81%D8%B9%3A%20%D8%B9%D9%86%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%84%D8%A7%D9%85%0A%D9%85%D9%84%D8%A7%D8%AD%D8%B8%D8%A7%D8%AA%20%D8%A5%D8%B6%D8%A7%D9%81%D9%8A%D8%A9%3A%20%5B%D8%A7%D8%AE%D8%AA%D9%8A%D8%A7%D8%B1%D9%8A%5D%0A%0A%D8%B4%D9%83%D8%B1%D8%A7%D9%8B%20%D9%84%D9%83%D9%85." target="_blank">Commander كبير<br><span>42dh</span></a>
+            </div>
+          </article>
+
+          <article class="menu-card">
+            <div class="menu-top">
+              <img class="food-thumb" src="seafood-ramen.jpg" alt="رامن فواكه البحر">
+              <div class="menu-info">
+                <div class="menu-line">
+                  <h3 class="menu-title">رامن فواكه البحر</h3>
+                  <img class="menu-icon" src="icon-seafood.jpg" alt="icon seafood">
+                </div>
+                <p class="menu-desc">نكهة بحرية مميزة مع مكونات متنوعة، مناسبة للي باغي طبق مختلف وغني فالمذاق.</p>
+                <div class="price-stack">
+                  <div class="price-box"><small>عادي</small><strong>39dh</strong></div>
+                  <div class="price-box"><small>كبير</small><strong>44dh</strong></div>
+                </div>
+              </div>
+            </div>
+            <div class="note-row">
+              <span class="small-note">🔥 الحجم الكبير +5dh فقط</span>
+              <span class="portion">Fresh seafood</span>
+            </div>
+            <div class="cta-grid">
+              <a class="order-btn normal" href="https://wa.me/212698874049?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D9%88%D8%AF%20%D8%AA%D8%A3%D9%83%D9%8A%D8%AF%20%D8%B7%D9%84%D8%A8%D9%8A%20%D9%85%D9%86%20Ramen%20Zin.%0A%0A%D8%A7%D9%84%D9%85%D9%86%D8%AA%D8%AC%3A%20%D8%B1%D8%A7%D9%85%D9%86%20%D9%81%D9%88%D8%A7%D9%83%D9%87%20%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%0A%D8%A7%D9%84%D8%AD%D8%AC%D9%85%3A%20%D8%B9%D8%A7%D8%AF%D9%8A%0A%D8%A7%D9%84%D8%AB%D9%85%D9%86%3A%2039dh%0A%D8%A7%D9%84%D9%83%D9%85%D9%8A%D8%A9%3A%201%0A%D8%A7%D9%84%D8%A7%D8%B3%D9%85%20%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%3A%20%5B%D8%A7%D9%83%D8%AA%D8%A8%20%D8%A7%D9%84%D8%A7%D8%B3%D9%85%5D%0A%D8%B1%D9%82%D9%85%20%D8%A7%D9%84%D9%87%D8%A7%D8%AA%D9%81%3A%20%5B%D8%A7%D9%83%D8%AA%D8%A8%20%D8%A7%D9%84%D8%B1%D9%82%D9%85%5D%0A%D8%A7%D9%84%D8%B9%D9%86%D9%88%D8%A7%D9%86%20%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%3A%20%5B%D8%A7%D9%83%D8%AA%D8%A8%20%D8%A7%D9%84%D8%B9%D9%86%D9%88%D8%A7%D9%86%5D%0A%D8%B7%D8%B1%D9%8A%D9%82%D8%A9%20%D8%A7%D9%84%D8%AF%D9%81%D8%B9%3A%20%D8%B9%D9%86%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%84%D8%A7%D9%85%0A%D9%85%D9%84%D8%A7%D8%AD%D8%B8%D8%A7%D8%AA%20%D8%A5%D8%B6%D8%A7%D9%81%D9%8A%D8%A9%3A%20%5B%D8%A7%D8%AE%D8%AA%D9%8A%D8%A7%D8%B1%D9%8A%5D%0A%0A%D8%B4%D9%83%D8%B1%D8%A7%D9%8B%20%D9%84%D9%83%D9%85." target="_blank">Commander عادي<br><span>39dh</span></a>
+              <a class="order-btn large" href="https://wa.me/212698874049?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D9%88%D8%AF%20%D8%AA%D8%A3%D9%83%D9%8A%D8%AF%20%D8%B7%D9%84%D8%A8%D9%8A%20%D9%85%D9%86%20Ramen%20Zin.%0A%0A%D8%A7%D9%84%D9%85%D9%86%D8%AA%D8%AC%3A%20%D8%B1%D8%A7%D9%85%D9%86%20%D9%81%D9%88%D8%A7%D9%83%D9%87%20%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%0A%D8%A7%D9%84%D8%AD%D8%AC%D9%85%3A%20%D9%83%D8%A8%D9%8A%D8%B1%0A%D8%A7%D9%84%D8%AB%D9%85%D9%86%3A%2044dh%0A%D8%A7%D9%84%D9%83%D9%85%D9%8A%D8%A9%3A%201%0A%D8%A7%D9%84%D8%A7%D8%B3%D9%85%20%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%3A%20%5B%D8%A7%D9%83%D8%AA%D8%A8%20%D8%A7%D9%84%D8%A7%D8%B3%D9%85%5D%0A%D8%B1%D9%82%D9%85%20%D8%A7%D9%84%D9%87%D8%A7%D8%AA%D9%81%3A%20%5B%D8%A7%D9%83%D8%AA%D8%A8%20%D8%A7%D9%84%D8%B1%D9%82%D9%85%5D%0A%D8%A7%D9%84%D8%B9%D9%86%D9%88%D8%A7%D9%86%20%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%3A%20%5B%D8%A7%D9%83%D8%AA%D8%A8%20%D8%A7%D9%84%D8%B9%D9%86%D9%88%D8%A7%D9%86%5D%0A%D8%B7%D8%B1%D9%8A%D9%82%D8%A9%20%D8%A7%D9%84%D8%AF%D9%81%D8%B9%3A%20%D8%B9%D9%86%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%84%D8%A7%D9%85%0A%D9%85%D9%84%D8%A7%D8%AD%D8%B8%D8%A7%D8%AA%20%D8%A5%D8%B6%D8%A7%D9%81%D9%8A%D8%A9%3A%20%5B%D8%A7%D8%AE%D8%AA%D9%8A%D8%A7%D8%B1%D9%8A%5D%0A%0A%D8%B4%D9%83%D8%B1%D8%A7%D9%8B%20%D9%84%D9%83%D9%85." target="_blank">Commander كبير<br><span>44dh</span></a>
+            </div>
+          </article>
+
+          <article class="menu-card">
+            <div class="menu-top">
+              <img class="food-thumb" src="beef-ramen.jpg" alt="رامن البقر">
+              <div class="menu-info">
+                <div class="menu-line">
+                  <h3 class="menu-title">رامن البقر</h3>
+                  <img class="menu-icon" src="icon-beef.jpg" alt="icon beef">
+                </div>
+                <p class="menu-desc">رامن بلحم البقر مع إضافات غنية وقوام مشبع، مناسب للي كيبغي الطعم القوي.</p>
+                <div class="price-stack">
+                  <div class="price-box"><small>عادي</small><strong>42dh</strong></div>
+                  <div class="price-box"><small>كبير</small><strong>47dh</strong></div>
+                </div>
+              </div>
+            </div>
+            <div class="note-row">
+              <span class="small-note">🔥 الحجم الكبير +5dh فقط</span>
+              <span class="portion">Premium beef</span>
+            </div>
+            <div class="cta-grid">
+              <a class="order-btn normal" href="https://wa.me/212698874049?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D9%88%D8%AF%20%D8%AA%D8%A3%D9%83%D9%8A%D8%AF%20%D8%B7%D9%84%D8%A8%D9%8A%20%D9%85%D9%86%20Ramen%20Zin.%0A%0A%D8%A7%D9%84%D9%85%D9%86%D8%AA%D8%AC%3A%20%D8%B1%D8%A7%D9%85%D9%86%20%D8%A7%D9%84%D8%A8%D9%82%D8%B1%0A%D8%A7%D9%84%D8%AD%D8%AC%D9%85%3A%20%D8%B9%D8%A7%D8%AF%D9%8A%0A%D8%A7%D9%84%D8%AB%D9%85%D9%86%3A%2042dh%0A%D8%A7%D9%84%D9%83%D9%85%D9%8A%D8%A9%3A%201%0A%D8%A7%D9%84%D8%A7%D8%B3%D9%85%20%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%3A%20%5B%D8%A7%D9%83%D8%AA%D8%A8%20%D8%A7%D9%84%D8%A7%D8%B3%D9%85%5D%0A%D8%B1%D9%82%D9%85%20%D8%A7%D9%84%D9%87%D8%A7%D8%AA%D9%81%3A%20%5B%D8%A7%D9%83%D8%AA%D8%A8%20%D8%A7%D9%84%D8%B1%D9%82%D9%85%5D%0A%D8%A7%D9%84%D8%B9%D9%86%D9%88%D8%A7%D9%86%20%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%3A%20%5B%D8%A7%D9%83%D8%AA%D8%A8%20%D8%A7%D9%84%D8%B9%D9%86%D9%88%D8%A7%D9%86%5D%0A%D8%B7%D8%B1%D9%8A%D9%82%D8%A9%20%D8%A7%D9%84%D8%AF%D9%81%D8%B9%3A%20%D8%B9%D9%86%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%84%D8%A7%D9%85%0A%D9%85%D9%84%D8%A7%D8%AD%D8%B8%D8%A7%D8%AA%20%D8%A5%D8%B6%D8%A7%D9%81%D9%8A%D8%A9%3A%20%5B%D8%A7%D8%AE%D8%AA%D9%8A%D8%A7%D8%B1%D9%8A%5D%0A%0A%D8%B4%D9%83%D8%B1%D8%A7%D9%8B%20%D9%84%D9%83%D9%85." target="_blank">Commander عادي<br><span>42dh</span></a>
+              <a class="order-btn large" href="https://wa.me/212698874049?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D9%88%D8%AF%20%D8%AA%D8%A3%D9%83%D9%8A%D8%AF%20%D8%B7%D9%84%D8%A8%D9%8A%20%D9%85%D9%86%20Ramen%20Zin.%0A%0A%D8%A7%D9%84%D9%85%D9%86%D8%AA%D8%AC%3A%20%D8%B1%D8%A7%D9%85%D9%86%20%D8%A7%D9%84%D8%A8%D9%82%D8%B1%0A%D8%A7%D9%84%D8%AD%D8%AC%D9%85%3A%20%D9%83%D8%A8%D9%8A%D8%B1%0A%D8%A7%D9%84%D8%AB%D9%85%D9%86%3A%2047dh%0A%D8%A7%D9%84%D9%83%D9%85%D9%8A%D8%A9%3A%201%0A%D8%A7%D9%84%D8%A7%D8%B3%D9%85%20%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%3A%20%5B%D8%A7%D9%83%D8%AA%D8%A8%20%D8%A7%D9%84%D8%A7%D8%B3%D9%85%5D%0A%D8%B1%D9%82%D9%85%20%D8%A7%D9%84%D9%87%D8%A7%D8%AA%D9%81%3A%20%5B%D8%A7%D9%83%D8%AA%D8%A8%20%D8%A7%D9%84%D8%B1%D9%82%D9%85%5D%0A%D8%A7%D9%84%D8%B9%D9%86%D9%88%D8%A7%D9%86%20%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%3A%20%5B%D8%A7%D9%83%D8%AA%D8%A8%20%D8%A7%D9%84%D8%B9%D9%86%D9%88%D8%A7%D9%86%5D%0A%D8%B7%D8%B1%D9%8A%D9%82%D8%A9%20%D8%A7%D9%84%D8%AF%D9%81%D8%B9%3A%20%D8%B9%D9%86%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%84%D8%A7%D9%85%0A%D9%85%D9%84%D8%A7%D8%AD%D8%B8%D8%A7%D8%AA%20%D8%A5%D8%B6%D8%A7%D9%81%D9%8A%D8%A9%3A%20%5B%D8%A7%D8%AE%D8%AA%D9%8A%D8%A7%D8%B1%D9%8A%5D%0A%0A%D8%B4%D9%83%D8%B1%D8%A7%D9%8B%20%D9%84%D9%83%D9%85." target="_blank">Commander كبير<br><span>47dh</span></a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="offers">
+        <div class="highlight-box">
+          <img src="size-500ml.jpg" alt="500ml">
+          <div>
+            <h3>الحجم العادي 500ml</h3>
+            <p>المعلومة بانت بشكل واضح وبسيط باش الزبون يفهم الاختيار بسرعة. الطلب كيتكمّل بضغطة وحدة.</p>
+          </div>
+        </div>
+
+        <div class="poster-card">
+          <img src="menu-poster.jpg" alt="poster">
+        </div>
+      </section>
+
+      <section id="location">
+        <div class="section-head">
+          <div>
+            <h2>Localisation</h2>
+            <p>فتح الخريطة مباشرة من الهاتف</p>
+          </div>
+        </div>
+        <div class="location-card">
+          <iframe class="map-frame" src="https://www.google.com/maps?q=Oujda&z=14&output=embed" loading="lazy"></iframe>
+          <div class="location-content">
+            <h3 class="location-title">الموقع ديالنا</h3>
+            <p class="location-text">إلى بغيتي نبدّل هاد localisation بعنوان المحل exact، عطيني الرابط ديال Google Maps ونركّبو ليك مباشرة.</p>
+            <a class="btn btn-primary" href="https://www.google.com/maps?q=Oujda" target="_blank">فتح الخريطة</a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="fab-stack">
+      <div class="mini-panel" id="waPanel">
+        <h4>WhatsApp</h4>
+        <p>ضغط واحد ويفتح ليك الطلب برسالة منظمة وجاهزة.</p>
+        <div class="mini-actions">
+          <a class="mini-btn wa" href="https://wa.me/212698874049?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D9%88%D8%AF%20%D8%B7%D9%84%D8%A8%20%D9%85%D9%86%20Ramen%20Zin.%0A%0A%D8%A7%D9%84%D9%85%D9%86%D8%AA%D8%AC%3A%20%5B%D8%B1%D8%A7%D9%85%D9%86%20%D8%AF%D8%AC%D8%A7%D8%AC%20/%20%D8%B1%D8%A7%D9%85%D9%86%20%D9%81%D9%88%D8%A7%D9%83%D9%87%20%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%20/%20%D8%B1%D8%A7%D9%85%D9%86%20%D8%A7%D9%84%D8%A8%D9%82%D8%B1%5D%0A%D8%A7%D9%84%D8%AD%D8%AC%D9%85%3A%20%5B%D8%B9%D8%A7%D8%AF%D9%8A%20/%20%D9%83%D8%A8%D9%8A%D8%B1%5D%0A%D8%A7%D9%84%D9%83%D9%85%D9%8A%D8%A9%3A%201%0A%D8%A7%D9%84%D8%A7%D8%B3%D9%85%20%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%3A%20%5B%D8%A7%D9%83%D8%AA%D8%A8%20%D8%A7%D9%84%D8%A7%D8%B3%D9%85%5D%0A%D8%B1%D9%82%D9%85%20%D8%A7%D9%84%D9%87%D8%A7%D8%AA%D9%81%3A%20%5B%D8%A7%D9%83%D8%AA%D8%A8%20%D8%A7%D9%84%D8%B1%D9%82%D9%85%5D%0A%D8%A7%D9%84%D8%B9%D9%86%D9%88%D8%A7%D9%86%20%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%84%3A%20%5B%D8%A7%D9%83%D8%AA%D8%A8%20%D8%A7%D9%84%D8%B9%D9%86%D9%88%D8%A7%D9%86%5D%0A%D9%85%D9%84%D8%A7%D8%AD%D8%B8%D8%A7%D8%AA%20%D8%A5%D8%B6%D8%A7%D9%81%D9%8A%D8%A9%3A%20%5B%D8%A7%D8%AE%D8%AA%D9%8A%D8%A7%D8%B1%D9%8A%5D%0A%0A%D8%B4%D9%83%D8%B1%D8%A7%D9%8B%20%D9%84%D9%83%D9%85." target="_blank">فتح واتساب</a>
+        </div>
+      </div>
+      <div class="mini-panel" id="igPanel">
+        <h4>Instagram</h4>
+        <p>تابع الجديد ديال Ramen Zin على الحساب الرسمي.</p>
+        <div class="mini-actions">
+          <a class="mini-btn ig" href="https://instagram.com/j.nvvaro" target="_blank">@j.nvvaro</a>
+        </div>
+      </div>
+      <div class="fab-row">
+        <button class="fab wa" data-panel="waPanel" aria-label="WhatsApp">💬</button>
+        <button class="fab ig" data-panel="igPanel" aria-label="Instagram">◎</button>
+      </div>
+    </div>
+
+    <nav class="bottom-nav">
+      <a class="nav-link active" href="#home"><span>⌂</span><span>Home</span></a>
+      <a class="nav-link" href="#menu"><span>🍜</span><span>Menu</span></a>
+      <a class="nav-link" href="#offers"><span>★</span><span>Offers</span></a>
+      <a class="nav-link" href="#location"><span>⌖</span><span>Map</span></a>
+    </nav>
+  </main>
+
+  <script>
+    const fabButtons = document.querySelectorAll('.fab[data-panel]');
+    const panels = document.querySelectorAll('.mini-panel');
+
+    function closePanels() {
+      panels.forEach(panel => panel.classList.remove('active'));
+    }
+
+    fabButtons.forEach(button => {
+      button.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const target = document.getElementById(button.dataset.panel);
+        const isOpen = target.classList.contains('active');
+        closePanels();
+        if (!isOpen) target.classList.add('active');
+      });
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest('.fab-stack')) closePanels();
+    });
+
+    const sections = document.querySelectorAll('section[id], header[id]');
+    const navLinks = document.querySelectorAll('.nav-link');
+    const updateActive = () => {
+      let current = 'home';
+      sections.forEach(section => {
+        if (window.scrollY + 120 >= section.offsetTop) current = section.id;
+      });
+      navLinks.forEach(link => {
+        const target = link.getAttribute('href').slice(1);
+        link.classList.toggle('active', target === current);
+      });
+    };
+    window.addEventListener('scroll', updateActive, { passive: true });
+    window.addEventListener('load', updateActive);
+  </script>
+</body>
+</html>
